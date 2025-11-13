@@ -25,7 +25,20 @@ UserSchema.pre('save', async function (next) {
     if (!this.isModified('password')) {
         next() // se a senha nao mudou, pula para o proximo middleware
     }
+
+    // Gera o "salt" (fator de aleatoriedade) e faz o hash da senha
     const salt = await bcrypt.genSalt(10)
-this.password = 
+    this.password = await bcrypt.hash(this.password, salt)
+    next()
 })
+
+// Método para comparar a senha informada no login com a senha no banco
+UserSchema.methods.matchPassword = async function (enteredPassword) {
+    // 'this.password' é a senha criptografada no banco
+    return await bcrypt.compare(enteredPassword, this.password)
+}
+
+module.exports = mongoose.model('User', UserSchema)
+
+
 
